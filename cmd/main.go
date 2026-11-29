@@ -13,6 +13,7 @@ func main() {
 	var position int64
 	reader := os.Stdin
 	writer := os.Stdout
+	errorWriter := os.Stderr
 	scanner := bufio.NewScanner(reader)
 
 	for scanner.Scan() {
@@ -27,13 +28,13 @@ func main() {
 		integerCount++
 	}
 	if err := scanner.Err(); err != nil {
-		_, _ = writer.WriteString(fmt.Sprintf("An error has occurred when reading from stdin: %v", err))
+		_, _ = errorWriter.WriteString(fmt.Sprintf("An error has occurred when reading from stdin: %v", err))
 		os.Exit(1)
 	}
 	if integerCount == 0 {
 		fmt.Println("Aucune donnée")
 	} else {
 		fmt.Printf("Somme : %d\n", sum)
-		fmt.Printf("Moyenne : %f\n", float64(sum)/float64(integerCount))
+		fmt.Printf("Moyenne : %.2f\n", float64(sum)/float64(integerCount))
 	}
 }
