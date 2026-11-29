@@ -27,13 +27,13 @@ func main() {
 		integerCount++
 	}
 	if err := scanner.Err(); err != nil {
-		fmt.Printf("An error has ocurred when reading from stdin: %v", err)
+		_, _ = writer.WriteString(fmt.Sprintf("An error has occurred when reading from stdin: %v", err))
 		os.Exit(1)
 	}
 	if integerCount == 0 {
 		fmt.Println("Aucune donnée")
 	} else {
 		fmt.Printf("Somme : %d\n", sum)
-		fmt.Printf("Moyenne : %d\n", sum/integerCount)
+		fmt.Printf("Moyenne : %f\n", float64(sum)/float64(integerCount))
 	}
 }
