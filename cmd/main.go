@@ -9,35 +9,31 @@ import (
 
 func main() {
 	var sum int64
-	var index int64 = 0
+	var integerCount int64
+	var position int64
 	reader := os.Stdin
 	writer := os.Stdout
 	scanner := bufio.NewScanner(reader)
 
 	for scanner.Scan() {
+		position++
 		strLine := scanner.Text()
 		parsedInt, err := strconv.ParseInt(strLine, 0, 0)
 		if err != nil {
-			_, _ = writer.WriteString(fmt.Sprintf("Ligne %d : « %s » n'est pas un entier, ignorée \n", index, strLine))
-			//fmt.Printf("Ligne %d : « %s » n'est pas un entier, ignorée \n", index, strLine)
-			// On attend la prochaine entrée
+			_, _ = writer.WriteString(fmt.Sprintf("Ligne %d : « %s » n'est pas un entier, ignorée \n", position, strLine))
 			continue
 		}
 		sum += parsedInt
-		index++
-
-		// Signal de sortie ctrl+z
+		integerCount++
 	}
-	// on sort parce que erreur ou scanner.scan à false
-	if scanner.Err() != nil {
-		panic(scanner.Err())
-		// On a une erreur mais qui n'est pas io.EOF
+	if err := scanner.Err(); err != nil {
+		fmt.Printf("An error has ocurred when reading from stdin: %v", err)
+		os.Exit(1)
 	}
-	// On peut calculer la somme et la moyenne
-	if index == 0 {
+	if integerCount == 0 {
 		fmt.Println("Aucune donnée")
 	} else {
 		fmt.Printf("Somme : %d\n", sum)
-		fmt.Printf("Moyenne : %d\n", sum/index)
+		fmt.Printf("Moyenne : %d\n", sum/integerCount)
 	}
 }
