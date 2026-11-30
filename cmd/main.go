@@ -21,7 +21,7 @@ func main() {
 		strLine := scanner.Text()
 		parsedInt, err := strconv.ParseInt(strLine, 0, 64)
 		if err != nil {
-			_, _ = writer.WriteString(fmt.Sprintf("Ligne %d : « %s » n'est pas un entier, ignorée \n", position, strLine))
+			_, _ = fmt.Fprintf(errorWriter, fmt.Sprintf("Ligne %d : « %s » n'est pas un entier, ignorée \n", position, strLine))
 			continue
 		}
 		sum += parsedInt
