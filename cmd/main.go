@@ -21,20 +21,20 @@ func main() {
 		strLine := scanner.Text()
 		parsedInt, err := strconv.ParseInt(strLine, 0, 64)
 		if err != nil {
-			_, _ = fmt.Fprintf(errorWriter, fmt.Sprintf("Ligne %d : « %s » n'est pas un entier, ignorée \n", position, strLine))
+			_, _ = fmt.Fprintf(errorWriter, "Line %d : « %s » not an integer, ignored \n", position, strLine)
 			continue
 		}
 		sum += parsedInt
 		integerCount++
 	}
 	if err := scanner.Err(); err != nil {
-		_, _ = fmt.Fprintf(errorWriter, "An error has occurred when reading from stdin: %v", err)
+		_, _ = fmt.Fprintf(errorWriter, "An error has occurred when reading from stdin: %v\n", err)
 		os.Exit(1)
 	}
 	if integerCount == 0 {
-		fmt.Fprint(writer, "Aucune donnée")
+		fmt.Fprintln(writer, "No data")
 	} else {
-		fmt.Fprintf(writer, "Somme : %d\n", sum)
-		fmt.Fprintf(writer, "Moyenne : %.2f\n", float64(sum)/float64(integerCount))
+		fmt.Fprintln(writer, "Sum : ", sum)
+		fmt.Fprintf(writer, "Average : %.2f\n", float64(sum)/float64(integerCount))
 	}
 }
