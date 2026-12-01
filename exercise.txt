@@ -1,0 +1,5 @@
+1) Un type Compte avec un solde en centimes (int64) et une méthode Retirer(montant int64) error.
+2) Si le montant est inférieur ou égal à zéro, Retirer renvoie une erreur personnalisée MontantInvalide qui porte la valeur fautive.
+3 Si le montant dépasse le solde, Retirer renvoie une erreur sentinelle ErrSoldeInsuffisant.
+4) Une interface Debiteur avec la seule méthode Retirer, et une fonction effectuerPaiement(d Debiteur, montant int64) error qui appelle Retirer et enveloppe l'erreur avec du contexte (%w).
+5) Dans main, trois appels directs : un retrait valide, un montant négatif, un retrait trop grand. Chaque cas affiche un message différent, en utilisant errors.As pour MontantInvalide et errors.Is pour ErrSoldeInsuffisant.
