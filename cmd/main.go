@@ -61,7 +61,7 @@ func main() {
 	// Withdraw too much
 	err = pay(&account, 41)
 	if errors.Is(err, ErrBalanceInsufficient) {
-		fmt.Printf(err.Error())
+		fmt.Println(err)
 		//fmt.Println("Insufficient balance : ", account.balance)
 	}
 }
