@@ -12,7 +12,7 @@ type ErrInvalidAmount struct {
 var ErrBalanceInsufficient = errors.New("insufficient balance")
 
 func (a ErrInvalidAmount) Error() string {
-	return fmt.Sprintf("negative balance of %d", a.amount)
+	return fmt.Sprintf("amount is negative of %d", a.amount)
 }
 
 type Overdrawn interface {
@@ -42,13 +42,16 @@ func pay(o Overdrawn, amount int64) error {
 	if err != nil {
 		return fmt.Errorf("cannot pay : %w", err)
 	}
-	return err
+	return nil
 }
 
 func main() {
 	// Valid
 	account := Account{balance: 50}
 	err := pay(&account, 10)
+	if err != nil {
+		fmt.Println(err)
+	}
 	fmt.Println("Balance is ", account.balance)
 
 	// Negative amount
@@ -62,6 +65,5 @@ func main() {
 	err = pay(&account, 41)
 	if errors.Is(err, ErrBalanceInsufficient) {
 		fmt.Println(err)
-		//fmt.Println("Insufficient balance : ", account.balance)
 	}
 }
