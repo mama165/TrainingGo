@@ -23,7 +23,7 @@ type Account struct {
 	balance int64
 }
 
-func (a Account) withdraw(amount int64) error {
+func (a *Account) withdraw(amount int64) error {
 	if a.balance < amount {
 		return ErrBalanceInsufficient
 	}
@@ -44,17 +44,17 @@ func pay(o Overdrawn, amount int64) error {
 func main() {
 	// Valid
 	account := Account{balance: 50}
-	err := pay(account, 10)
+	err := pay(&account, 10)
 
 	// Negative amount
-	err = pay(account, -10)
+	err = pay(&account, -10)
 	var e ErrInvalidAmount
 	if errors.As(err, &e) {
 		fmt.Println("Negative amount : ", e.amount)
 	}
 
 	// Withdraw too much
-	err = pay(account, 41)
+	err = pay(&account, 41)
 	if errors.Is(err, ErrBalanceInsufficient) {
 		fmt.Println("Insufficient balance")
 	}
