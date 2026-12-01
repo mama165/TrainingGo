@@ -9,10 +9,16 @@ type ErrInvalidAmount struct {
 	amount int64
 }
 
-var ErrBalanceInsufficient = errors.New("insufficient balance")
+type ErrBalanceInsufficient struct {
+	balance int64
+}
 
-func (a ErrInvalidAmount) Error() string {
-	return fmt.Sprintf("amount is negative of %d", a.amount)
+func (e ErrInvalidAmount) Error() string {
+	return fmt.Sprintf("amount is negative of %d", e.amount)
+}
+
+func (e ErrBalanceInsufficient) Error() string {
+	return fmt.Sprintf("insufficient balance %d", e.balance)
 }
 
 type Overdrawn interface {
@@ -25,7 +31,7 @@ type Account struct {
 
 func (a *Account) withdraw(amount int64) error {
 	if a.balance < amount {
-		return ErrBalanceInsufficient
+		return ErrBalanceInsufficient{a.balance}
 	}
 	a.balance -= amount
 	return nil
@@ -40,7 +46,7 @@ func pay(o Overdrawn, amount int64) error {
 	}
 	err := o.withdraw(amount)
 	if err != nil {
-		return fmt.Errorf("cannot pay : %w", err)
+		return fmt.Errorf("cannot pay with amount %d : %w", amount, err)
 	}
 	return nil
 }
@@ -63,7 +69,8 @@ func main() {
 
 	// Withdraw too much
 	err = pay(&account, 41)
-	if errors.Is(err, ErrBalanceInsufficient) {
+	var b ErrBalanceInsufficient
+	if errors.As(err, &b) {
 		fmt.Println(err)
 	}
 }
