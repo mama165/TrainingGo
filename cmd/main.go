@@ -38,7 +38,11 @@ func pay(o Overdrawn, amount int64) error {
 	if amount <= 0 {
 		return ErrInvalidAmount{amount}
 	}
-	return o.withdraw(amount)
+	err := o.withdraw(amount)
+	if err != nil {
+		return fmt.Errorf("cannot pay : %w", err)
+	}
+	return err
 }
 
 func main() {
@@ -57,6 +61,7 @@ func main() {
 	// Withdraw too much
 	err = pay(&account, 41)
 	if errors.Is(err, ErrBalanceInsufficient) {
-		fmt.Println("Insufficient balance : ", account.balance)
+		fmt.Printf(err.Error())
+		//fmt.Println("Insufficient balance : ", account.balance)
 	}
 }
