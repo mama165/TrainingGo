@@ -45,6 +45,7 @@ func main() {
 	// Valid
 	account := Account{balance: 50}
 	err := pay(&account, 10)
+	fmt.Println("Balance is ", account.balance)
 
 	// Negative amount
 	err = pay(&account, -10)
@@ -56,6 +57,6 @@ func main() {
 	// Withdraw too much
 	err = pay(&account, 41)
 	if errors.Is(err, ErrBalanceInsufficient) {
-		fmt.Println("Insufficient balance")
+		fmt.Println("Insufficient balance : ", account.balance)
 	}
 }
