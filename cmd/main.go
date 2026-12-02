@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"sort"
 	"strings"
 )
@@ -67,7 +66,9 @@ func applyDiscount(sells []Sell, percent int64) []Sell {
 }
 
 func addSell(sells []Sell, sell Sell) []Sell {
-	return append(sells, sell)
+	addedSell := make([]Sell, len(sells))
+	copy(addedSell, sells)
+	return append(addedSell, sell)
 }
 
 func sellsOfDay(sells []Sell, day int) []Sell {
@@ -81,71 +82,14 @@ func sellsOfDay(sells []Sell, day int) []Sell {
 }
 
 func sortByAmount(sells []Sell) []Sell {
-	sort.SliceStable(sells, func(i, j int) bool {
-		return sells[i].amount > sells[j].amount
+	sortedSlice := make([]Sell, len(sells))
+	copy(sortedSlice, sells)
+	sort.SliceStable(sortedSlice, func(i, j int) bool {
+		return sortedSlice[i].amount > sortedSlice[j].amount
 	})
-	return sells
+	return sortedSlice
 }
 
 func main() {
-	originalSells := []Sell{
-		{product: "A", amount: 100, day: 1},
-		{product: "B", amount: 200, day: 1},
-		{product: "C", amount: 300, day: 2},
-		{product: "B", amount: 200, day: 3},
-		{product: "A", amount: 300, day: 4},
-		{product: "E", amount: 300, day: 4},
-	}
-	to := Total(originalSells)
 
-	for p, t := range to {
-		fmt.Printf("product : %s, total : %d\n", p, t)
-	}
-
-	product := mostSell(to)
-	if product != nil {
-		fmt.Println("Most sell product : ", *product)
-	}
-	di := distinct(originalSells)
-	for _, d := range di {
-		fmt.Println("distinct product :", d)
-	}
-	/*	for _, s := range originalSells {
-		fmt.Printf("product amount before discount : %s, new amount : %d\n", s.product, s.amount)
-	}*/
-	discounts := applyDiscount(originalSells, 10)
-	for _, d := range discounts {
-		fmt.Printf("product amount after discount : %s, new amount : %d\n", d.product, d.amount)
-	}
-
-	beforeAddingSells := []Sell{
-		{product: "A", amount: 100, day: 1},
-		{product: "B", amount: 200, day: 1}}
-	addedSells := addSell(beforeAddingSells, Sell{product: "C", amount: 300, day: 2})
-
-	printSells(addedSells)
-
-	for _, d := range sellsOfDay(originalSells, 1) {
-		fmt.Printf("product amount after discount : %s, new amount : %d\n", d.product, d.amount)
-	}
-
-	sortedSlice := make([]Sell, len(originalSells))
-	copy(sortedSlice, originalSells)
-	sortByAmount(sortedSlice)
-
-	// Before sorting
-	for _, d := range originalSells {
-		fmt.Println("original product : ", d.product)
-	}
-
-	// After sorting
-	for _, d := range sortedSlice {
-		fmt.Println("sorted product : ", d.product)
-	}
-}
-
-func printSells(sells []Sell) {
-	for _, s := range sells {
-		fmt.Printf("products : %s, amount : %d\n", s.product, s.amount)
-	}
 }
