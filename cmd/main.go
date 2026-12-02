@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"sort"
+	"strings"
 )
 
 type Sell struct {
@@ -33,6 +34,12 @@ func mostSell(all map[string]int64) *string {
 		if amount > tmp {
 			tmp = amount
 			best = product
+			continue
+		}
+		if amount == tmp {
+			if strings.Compare(product, best) < 0 {
+				best = product
+			}
 		}
 	}
 	return &best

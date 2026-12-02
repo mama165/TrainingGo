@@ -20,6 +20,7 @@ func Test_Total_Sell(t *testing.T) {
 	ass := require.New(t)
 
 	result := Total(originalSells)
+
 	expected := map[string]int64{
 		"A": 400,
 		"B": 400,
@@ -36,11 +37,56 @@ func Test_Total_Sell(t *testing.T) {
 func Test_Most_Sell(t *testing.T) {
 	ass := require.New(t)
 
-	to := Total(originalSells)
-	product := mostSell(to)
-	ass.NotNil(product)
-	ass.Equal("A", *product)
-	fmt.Println("Most sell product : ", *product)
+	actual1 := map[string]int64{
+		"A": 400,
+		"B": 400,
+		"C": 300,
+		"E": 300,
+	}
+
+	actual2 := map[string]int64{
+		"A": 400,
+		"C": 100,
+		"B": 500,
+		"E": 500,
+	}
+
+	table := []struct {
+		product string
+		total   map[string]int64
+	}{{
+		product: "A",
+		total: map[string]int64{
+			"A": 400,
+			"B": 400,
+			"C": 300,
+			"E": 300,
+		},
+	},
+		{
+			product: "B",
+			total: map[string]int64{
+				"A": 400,
+				"C": 100,
+				"B": 500,
+				"E": 500,
+			},
+		},
+	}
+
+	for _, t := range table {
+		actual := mostSell(t.total)
+		ass.NotNil(actual)
+		ass.Equal(t.product, *actual)
+
+	}
+
+	product1 := mostSell(actual1)
+	product2 := mostSell(actual2)
+	ass.NotNil(product1)
+	ass.NotNil(product2)
+	ass.Equal("A", *product1)
+	ass.Equal("B", *product2)
 }
 
 func Test_Distinct_Sells(t *testing.T) {
