@@ -11,7 +11,7 @@ type Sell struct {
 	day     int
 }
 
-func total(sells []Sell) map[string]int64 {
+func Total(sells []Sell) map[string]int64 {
 	mapOfSells := make(map[string]int64, len(sells))
 	for _, sell := range sells {
 		if amount, ok := mapOfSells[sell.product]; ok {
@@ -38,7 +38,7 @@ func mostSell(all map[string]int64) *string {
 	return &best
 }
 
-func distincts(sells []Sell) []string {
+func distinct(sells []Sell) []string {
 	m := make(map[string]struct{})
 	tab := make([]string, 0)
 	for _, sell := range sells {
@@ -89,7 +89,7 @@ func main() {
 		{product: "A", amount: 300, day: 4},
 		{product: "E", amount: 300, day: 4},
 	}
-	to := total(originalSells)
+	to := Total(originalSells)
 
 	for p, t := range to {
 		fmt.Printf("product : %s, total : %d\n", p, t)
@@ -99,7 +99,7 @@ func main() {
 	if product != nil {
 		fmt.Println("Most sell product : ", *product)
 	}
-	di := distincts(originalSells)
+	di := distinct(originalSells)
 	for _, d := range di {
 		fmt.Println("distinct product :", d)
 	}
