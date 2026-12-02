@@ -1,0 +1,23 @@
+Tu travailles sur le module de reporting d'une petite boutique en ligne. Chaque jour, le système manipule la liste des ventes de la journée. Tu dois écrire les fonctions de calcul qui alimentent le tableau de bord.
+
+Une Vente a un produit (chaîne), un montant (entier, en centimes) et un jour (entier, par exemple 20261201).
+
+Écris les fonctions suivantes dans cmd/main.go :
+
+totauxParProduit(ventes []Vente) map[string]int64 : le total des montants par produit.
+produitLePlusVendu(totaux map[string]int64) string : le nom du produit au total le plus élevé.
+produitsDistincts(ventes []Vente) []string : les noms des produits, sans doublon, dans l'ordre de première apparition.
+appliquerRemise(ventes []Vente, pourcentage int64) []Vente : renvoie les ventes avec une remise appliquée à chaque montant.
+ajouterVente(journal []Vente, v Vente) []Vente : ajoute une vente au journal du jour.
+ventesDuJour(ventes []Vente, jour int) []Vente : renvoie les ventes d'un jour donné.
+trierParMontant(ventes []Vente) : trie les ventes du montant le plus élevé au plus faible.
+
+
+Dans main :
+
+crée une liste de ventes de la journée (quatre ou cinq), dont au moins deux jours différents et deux ventes de même montant ;
+affiche les totaux par produit, le produit le plus vendu et les produits distincts ;
+applique une remise de 10 % à la liste, puis affiche la liste d'origine et la liste remisée ;
+crée un journal avec ajouterVente à partir de deux ventes, puis ajoute une troisième vente à partir d'une autre ligne du journal, et affiche les deux ;
+crée un journal avec ajouterVente à partir de deux ventes, puis ajoute une troisième vente à partir d'une autre ligne du journal, et affiche les deux ;
+filtre les ventes d'un jour, puis trie la liste d'origine et affiche son contenu avant et après le tri.
