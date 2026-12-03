@@ -6,6 +6,10 @@ import (
 	"strconv"
 )
 
+const TotalCountHeader = "X-Total-Count"
+const ContentType = "Content-type"
+const ApplicationJSON = "application/json"
+
 type Task struct {
 	Id    int64  `json:"id"`
 	Title string `json:"title"`
@@ -21,7 +25,7 @@ func (e ErrTaskNotFound) Error() string {
 }
 
 type ITaskService interface {
-	AddTask([]Task)
+	AddTask(Task)
 	GetTasks() []Task
 	GetTaskById(id int64) *Task
 	DeleteTaskById(id int64) error
@@ -31,8 +35,8 @@ type TaskService struct {
 	tasks []Task
 }
 
-func (t *TaskService) AddTask(tasks []Task) {
-	t.tasks = append(t.tasks, tasks...)
+func (t *TaskService) AddTask(task Task) {
+	t.tasks = append(t.tasks, task)
 }
 
 func (t *TaskService) GetTasks() []Task {
@@ -66,43 +70,33 @@ func (t *TaskService) DeleteTaskById(id int64) error {
 
 func addTasksHandler(taskService ITaskService) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var body []byte
-		_, err := r.Body.Read(body)
-		if err != nil {
+		var task Task
+		if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		var tasks []Task
-		if err = json.Unmarshal(body, &tasks); err != nil {
-			w.WriteHeader(http.StatusBadRequest)
-			return
-		}
-		taskService.AddTask(tasks)
+		taskService.AddTask(task)
 		w.WriteHeader(http.StatusCreated)
-		_, _ = w.Write([]byte("ok"))
 	}
 }
 
-func Route() {
-	taskService := TaskService{tasks: nil}
-	mux := http.NewServeMux()
-
-	mux.HandleFunc("POST /tasks", addTasksHandler(&taskService))
-
-	mux.HandleFunc("GET /tasks", func(w http.ResponseWriter, r *http.Request) {
+func getTasksHandler(taskService ITaskService) func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
 		tasks := taskService.GetTasks()
-		jsonTasks, err := json.Marshal(tasks)
-		if err != nil {
+
+		if err := json.NewEncoder(w).Encode(tasks); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
 		w.WriteHeader(http.StatusOK)
-		w.Header().Set("X-Total-Count", strconv.Itoa(len(jsonTasks)))
-		w.Header().Set("Content-type", "application/json")
-		_, _ = w.Write(jsonTasks)
-	})
+		w.Header().Set(TotalCountHeader, strconv.Itoa(len(tasks)))
+		w.Header().Set(ContentType, ApplicationJSON)
+		return
+	}
+}
 
-	mux.HandleFunc("GET /tasks{id}", func(w http.ResponseWriter, r *http.Request) {
+func getTaskById(taskService ITaskService) func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
 		idStr := r.PathValue("id")
 		taskId, err := strconv.Atoi(idStr)
 		if err != nil {
@@ -112,14 +106,26 @@ func Route() {
 		maybeTask := taskService.GetTaskById(int64(taskId))
 		if maybeTask == nil {
 			w.WriteHeader(http.StatusNotFound)
+			w.Header().Set(ContentType, ApplicationJSON)
+			_, err = w.Write([]byte("{}"))
 			return
 		}
-		jsonTasks, err := json.Marshal(*maybeTask)
-		if err != nil {
+		if err = json.NewEncoder(w).Encode(maybeTask); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		w.Header().Set("Content-type", "application/json")
-		_, _ = w.Write(jsonTasks)
-	})
+		w.Header().Set(ContentType, ApplicationJSON)
+		w.WriteHeader(http.StatusOK)
+	}
+}
+
+func Route() {
+	taskService := TaskService{tasks: nil}
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("POST /tasks", addTasksHandler(&taskService))
+
+	mux.HandleFunc("GET /tasks", getTasksHandler(&taskService))
+
+	mux.HandleFunc("GET /tasks/{id}", getTaskById(&taskService))
 }
