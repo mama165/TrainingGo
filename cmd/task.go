@@ -106,8 +106,6 @@ func getTaskById(taskService ITaskService) func(w http.ResponseWriter, r *http.R
 		maybeTask := taskService.GetTaskById(int64(taskId))
 		if maybeTask == nil {
 			w.WriteHeader(http.StatusNotFound)
-			w.Header().Set(ContentType, ApplicationJSON)
-			_, err = w.Write([]byte("{}"))
 			return
 		}
 		if err = json.NewEncoder(w).Encode(maybeTask); err != nil {
@@ -119,13 +117,13 @@ func getTaskById(taskService ITaskService) func(w http.ResponseWriter, r *http.R
 	}
 }
 
-func Route() {
-	taskService := TaskService{tasks: nil}
+func buildMux(taskService ITaskService) *http.ServeMux {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("POST /tasks", addTasksHandler(&taskService))
+	mux.HandleFunc("POST /tasks", addTasksHandler(taskService))
 
-	mux.HandleFunc("GET /tasks", getTasksHandler(&taskService))
+	mux.HandleFunc("GET /tasks", getTasksHandler(taskService))
 
-	mux.HandleFunc("GET /tasks/{id}", getTaskById(&taskService))
+	mux.HandleFunc("GET /tasks/{id}", getTaskById(taskService))
+	return mux
 }

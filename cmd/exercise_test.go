@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -30,53 +29,51 @@ func Test_Add_Tasks(t *testing.T) {
 }
 
 func TestTaskService_GetTasks(t *testing.T) {
+	ass := require.New(t)
 	taskService := TaskService{tasks: []Task{
 		{
 			Id:    864352131,
 			Title: "whatever",
 			Done:  true,
 		},
+		{
+			Id:    752111,
+			Title: "hello",
+			Done:  false,
+		},
 	}}
-	ass := require.New(t)
-
+	mux := buildMux(&taskService)
 	r := httptest.NewRequest(http.MethodGet, "/tasks", nil)
 	w := httptest.NewRecorder()
-	getTasksHandler(&taskService)(w, r)
+	mux.ServeHTTP(w, r)
+
 	response := w.Result()
 	defer response.Body.Close()
 
-	jsonTasks, err := io.ReadAll(response.Body)
-	ass.NoError(err)
+	ass.NotEmpty(w.Body)
 
 	var tasks []Task
-	err = json.Unmarshal(jsonTasks, &tasks)
+	err := json.Unmarshal(w.Body.Bytes(), &tasks)
 	ass.NoError(err)
-	ass.Len(tasks, 1)
+	ass.Len(tasks, 2)
 
 	ass.Equal(http.StatusOK, response.StatusCode)
-	ass.Equal("1", w.Header().Get(TotalCountHeader))
+	ass.Equal("2", w.Header().Get(TotalCountHeader))
 	ass.Equal(ApplicationJSON, w.Header().Get(ContentType))
 }
 
 func TestTaskService_GetTask_By_ID_No_Task(t *testing.T) {
-	taskService := TaskService{tasks: nil}
 	ass := require.New(t)
+	taskService := TaskService{tasks: nil}
+	mux := buildMux(&taskService)
 
 	r := httptest.NewRequest(http.MethodGet, "/tasks/1213", nil)
 	w := httptest.NewRecorder()
-	getTaskById(&taskService)(w, r)
+	mux.ServeHTTP(w, r)
+
 	response := w.Result()
 	defer response.Body.Close()
 
-	jsonTasks, err := io.ReadAll(response.Body)
-	ass.NoError(err)
-
-	var tasks []Task
-	println("json is : ", string(jsonTasks))
-	err = json.Unmarshal(jsonTasks, &tasks)
-	ass.NoError(err)
-	ass.Len(tasks, 0)
-
-	ass.Equal(http.NotFound, response.StatusCode)
-	ass.Equal(ApplicationJSON, w.Header().Get(ContentType))
+	ass.Empty(w.Body)
+	ass.Equal(http.StatusNotFound, response.StatusCode)
 }
