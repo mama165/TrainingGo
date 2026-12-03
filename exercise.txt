@@ -1,0 +1,13 @@
+Tu écris une petite API de tâches en mémoire. Pas de base de données, pas de persistance : la liste vit dans une variable du programme.
+
+Une Tache a un id (entier), un titre (chaîne) et un fait (booléen). Le JSON doit utiliser les noms id, titre et fait.
+
+Expose les routes suivantes :
+
+POST /taches : lit un corps JSON {"titre": "..."}, crée la tâche et renvoie 201 Created avec la tâche créée en JSON. Un corps qui n'est pas du JSON valide, ou un titre vide, renvoie 400 Bad Request.
+GET /taches : renvoie toutes les tâches en JSON, avec 200 OK. Si la liste est vide, la réponse doit rester valide pour un client.
+GET /taches/{id} : renvoie la tâche correspondante, ou 404 Not Found si elle n'existe pas.
+
+Pour GET /taches, ajoute un header de réponse X-Total-Count qui contient le nombre de tâches. Toutes les réponses JSON ont le header Content-Type: application/json.
+
+Contraintes : bibliothèque standard uniquement (net/http, encoding/json, httptest pour les tests), go fmt et go vet propres, pas d'IA pendant l'écriture du code. Chaque route doit avoir au moins un test avec httptest.
