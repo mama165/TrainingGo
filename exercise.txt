@@ -1,0 +1,16 @@
+Dans cmd/ (ou un nouveau dossier, comme tu préfères), écris une fonction :
+
+go
+func CompterEnParallele(n int) int
+
+Elle lance n goroutines. Chacune incrémente un compteur partagé n fois. La fonction attend la fin de toutes les goroutines avant de renvoyer la valeur du compteur. Le résultat attendu est n * n.
+
+Étapes
+
+Écris la version naïve : un int partagé, sans protection, et un sync.WaitGroup pour attendre.
+Écris un test qui vérifie le résultat pour une valeur de n assez grande, par exemple 100.
+Lance go test -race ./.... Note ce que le détecteur signale, et si le résultat change d'une exécution à l'autre.
+Corrige avec un sync.Mutex, puis relance les tests avec -race.
+Si tu as le temps, essaie aussi sync/atomic, et compare la lisibilité des deux versions.
+
+Garde les tests simples, sans mock, avec des assertions sur la valeur renvoyée.
