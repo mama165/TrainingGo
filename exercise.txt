@@ -1,0 +1,17 @@
+Crée un type TaskStore qui encapsule une map[int64]Task et un sync.RWMutex. Il doit proposer :
+
+Add(task Task) : ajoute ou remplace une tâche.
+Get(id int64) (Task, bool) : renvoie la tâche et si elle existe.
+Delete(id int64) bool : supprime et indique si elle existait.
+List() []Task : renvoie les tâches triées par id.
+
+Points à traiter explicitement
+
+Le nil. La map doit être initialisée dans le constructeur, par exemple NewTaskStore(). Écrire dans une map nil provoque un panic, alors que la lire ne pose pas de problème. Teste les deux cas.
+L'ordre. Le parcours d'une map est aléatoire. List doit donc trier explicitement avec sort.Slice, sinon ton test sera non déterministe.
+Le verrou. Les lectures (Get, List) prennent RLock, les écritures (Add, Delete) prennent Lock. Vérifie que chaque méthode libère bien le verrou, y compris en cas de retour anticipé.
+
+Tests
+
+Un test simple par méthode, sans mock.
+Un test concurrent : une dizaine de goroutines ajoutent chacune des ids différents, puis tu vérifies la taille à la fin. Lance-le avec -race si ton gcc est installé, sinon avec -count=100.
