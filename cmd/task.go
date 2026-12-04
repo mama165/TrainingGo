@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 const TotalCountHeader = "X-Total-Count"
@@ -40,6 +41,9 @@ func (t *TaskService) AddTask(task Task) {
 }
 
 func (t *TaskService) GetTasks() []Task {
+	if t.tasks == nil {
+		return []Task{}
+	}
 	return t.tasks
 }
 
@@ -52,22 +56,6 @@ func (t *TaskService) GetTaskById(id int64) *Task {
 	return nil
 }
 
-func (t *TaskService) DeleteTaskById(id int64) error {
-	ta := make([]Task, 0)
-	var found bool
-	for _, task := range t.tasks {
-		if task.Id == id {
-			found = true
-			continue
-		}
-		ta = append(ta, task)
-	}
-	if !found {
-		return ErrTaskNotFound{id}
-	}
-	return nil
-}
-
 func addTasksHandler(taskService ITaskService) func(w http.ResponseWriter, r *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var task Task
@@ -75,8 +63,12 @@ func addTasksHandler(taskService ITaskService) func(w http.ResponseWriter, r *ht
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		taskService.AddTask(task)
+		if strings.TrimSpace(task.Title) == "" {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
 		w.WriteHeader(http.StatusCreated)
+		taskService.AddTask(task)
 	}
 }
 
@@ -84,14 +76,14 @@ func getTasksHandler(taskService ITaskService) func(w http.ResponseWriter, r *ht
 	return func(w http.ResponseWriter, r *http.Request) {
 		tasks := taskService.GetTasks()
 
+		w.Header().Set(TotalCountHeader, strconv.Itoa(len(tasks)))
+		w.Header().Set(ContentType, ApplicationJSON)
+
 		if err := json.NewEncoder(w).Encode(tasks); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
 		w.WriteHeader(http.StatusOK)
-		w.Header().Set(TotalCountHeader, strconv.Itoa(len(tasks)))
-		w.Header().Set(ContentType, ApplicationJSON)
-		return
 	}
 }
 
@@ -108,13 +100,30 @@ func getTaskById(taskService ITaskService) func(w http.ResponseWriter, r *http.R
 			w.WriteHeader(http.StatusNotFound)
 			return
 		}
+		w.Header().Set(ContentType, ApplicationJSON)
 		if err = json.NewEncoder(w).Encode(maybeTask); err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		w.Header().Set(ContentType, ApplicationJSON)
 		w.WriteHeader(http.StatusOK)
 	}
+}
+
+func (t *TaskService) DeleteTaskById(id int64) error {
+	ta := make([]Task, 0)
+	var found bool
+	for _, task := range t.tasks {
+		if task.Id == id {
+			found = true
+			continue
+		}
+		ta = append(ta, task)
+	}
+	if !found {
+		return ErrTaskNotFound{id}
+	}
+	t.tasks = ta
+	return nil
 }
 
 func buildMux(taskService ITaskService) *http.ServeMux {
