@@ -29,3 +29,33 @@ func Test_Is_Palindrome(t *testing.T) {
 	ass.True(isPalindrome("zzdfzetggtezfdzz"))
 	ass.True(isPalindrome(""))
 }
+
+func Test_Two_Sum(t *testing.T) {
+	ass := require.New(t)
+
+	actual, ok := twoSum(nil, 8)
+	ass.False(ok)
+	ass.Nil(actual)
+
+	actual, ok = twoSum([]int64{1, 2, 8, 6}, 8)
+	expected := []int{1, 3}
+	ass.True(ok)
+	ass.Equal(expected, actual)
+
+	actual, ok = twoSum([]int64{3, 67, 0, 34, 1, 32}, 1)
+	expected = []int{2, 4}
+	ass.True(ok)
+	ass.Equal(expected, actual)
+
+	actual, ok = twoSum([]int64{0, 3}, 0)
+	ass.False(ok)
+	ass.Nil(actual)
+
+	actual, ok = twoSum([]int64{522, 71, 30, 2}, 3)
+	ass.False(ok)
+	ass.Nil(actual)
+
+	actual, ok = twoSum([]int64{5, 25, 685, 36, 4442}, 10)
+	ass.False(ok)
+	ass.Nil(actual)
+}
