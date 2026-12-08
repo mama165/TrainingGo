@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_HasUnique(t *testing.T) {
@@ -20,4 +21,11 @@ func Test_Count_Occurrences(t *testing.T) {
 	occurrences := countOccurrences([]string{"home", "desktop", "home"})
 	expected := map[string]int64{"home": 2, "desktop": 1}
 	ass.Equal(expected, occurrences)
+}
+
+func Test_Is_Palindrome(t *testing.T) {
+	ass := require.New(t)
+	ass.True(isPalindrome("kayak"))
+	ass.True(isPalindrome("zzdfzetggtezfdzz"))
+	ass.True(isPalindrome(""))
 }

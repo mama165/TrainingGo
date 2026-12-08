@@ -1,5 +1,7 @@
 package main
 
+import "strings"
+
 func main() {
 
 }
@@ -26,4 +28,18 @@ func countOccurrences(values []string) map[string]int64 {
 		m[v] = 1
 	}
 	return m
+}
+
+func isPalindrome(word string) bool {
+	word = strings.TrimSpace(word)
+	letters := []rune(word)
+	for i := 0; i < len(word); i++ {
+		if i+1 >= len(word)-i {
+			return true
+		}
+		if letters[i] != letters[len(word)-1-i] {
+			return false
+		}
+	}
+	return true
 }
