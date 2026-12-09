@@ -9,10 +9,10 @@ import (
 
 func Test_HasUnique(t *testing.T) {
 	ass := assert.New(t)
-	unique := hasUnique([]int64{1, 2, 1})
+	unique := hasDuplicates([]int64{1, 2, 1})
 	ass.False(unique)
 
-	unique = hasUnique([]int64{54, 788, 96112})
+	unique = hasDuplicates([]int64{54, 788, 96112})
 	ass.True(unique)
 }
 
@@ -21,6 +21,9 @@ func Test_Count_Occurrences(t *testing.T) {
 	occurrences := countOccurrences([]string{"home", "desktop", "home"})
 	expected := map[string]int64{"home": 2, "desktop": 1}
 	ass.Equal(expected, occurrences)
+
+	occurrences = countOccurrences(nil)
+	ass.Empty(occurrences)
 }
 
 func Test_Is_Palindrome(t *testing.T) {
@@ -28,6 +31,7 @@ func Test_Is_Palindrome(t *testing.T) {
 	ass.True(isPalindrome("kayak"))
 	ass.True(isPalindrome("zzdfzetggtezfdzz"))
 	ass.True(isPalindrome(""))
+	ass.True(isPalindrome("été"))
 }
 
 func Test_Two_Sum(t *testing.T) {
