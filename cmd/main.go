@@ -13,9 +13,9 @@ func hasDuplicates(ids []int64) bool {
 			m[id] = struct{}{}
 			continue
 		}
-		return false
+		return true
 	}
-	return true
+	return false
 }
 
 func countOccurrences(values []string) map[string]int64 {
@@ -44,7 +44,7 @@ func isPalindrome(word string) bool {
 // i can't be equal to j
 // Return false if no result
 // First match only
-// Positive integers only
+// Positive and negative integers
 func twoSum(integers []int64, target int64) ([]int, bool) {
 	if len(integers) == 0 {
 		return nil, false

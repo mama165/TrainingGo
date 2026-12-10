@@ -7,13 +7,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func Test_HasUnique(t *testing.T) {
+func Test_Has_Duplicates(t *testing.T) {
 	ass := assert.New(t)
-	unique := hasDuplicates([]int64{1, 2, 1})
-	ass.False(unique)
+	found := hasDuplicates([]int64{1, 2, 1})
+	ass.True(found)
 
-	unique = hasDuplicates([]int64{54, 788, 96112})
-	ass.True(unique)
+	found = hasDuplicates([]int64{54, 788, 96112})
+	ass.False(found)
+
+	found = hasDuplicates(nil)
+	ass.False(found)
 }
 
 func Test_Count_Occurrences(t *testing.T) {
@@ -32,6 +35,7 @@ func Test_Is_Palindrome(t *testing.T) {
 	ass.True(isPalindrome("zzdfzetggtezfdzz"))
 	ass.True(isPalindrome(""))
 	ass.True(isPalindrome("été"))
+	ass.False(isPalindrome("pjfdbh"))
 }
 
 func Test_Two_Sum(t *testing.T) {
@@ -59,7 +63,22 @@ func Test_Two_Sum(t *testing.T) {
 	ass.False(ok)
 	ass.Nil(actual)
 
+	actual, ok = twoSum([]int64{5, 3, 5}, 10)
+	expected = []int{0, 2}
+	ass.True(ok)
+	ass.Equal(expected, actual)
+
+	actual, ok = twoSum([]int64{2, 2, 4}, 6)
+	expected = []int{1, 2}
+	ass.True(ok)
+	ass.Equal(expected, actual)
+
 	actual, ok = twoSum([]int64{5, 25, 685, 36, 4442}, 10)
 	ass.False(ok)
 	ass.Nil(actual)
+
+	actual, ok = twoSum([]int64{-1, 2, 3, 98}, 2)
+	expected = []int{0, 2}
+	ass.True(ok)
+	ass.Equal(expected, actual)
 }
