@@ -1,0 +1,26 @@
+Conserver l'ordre d'inscription de 10 000 utilisateurs, tout en permettant de retrouver rapidement un utilisateur par son ID.
+
+À implémenter
+
+un type User avec au moins un ID et un Name ;
+inscrire un utilisateur ;
+mettre à jour un utilisateur
+retrouver un utilisateur par son ID ;
+lister les utilisateurs dans l'ordre d'inscription.
+
+Hypothèse conseillée : l'ID vient de l'extérieur (par exemple une chaîne comme un UUID), sans ordre ni continuité. C'est le cas qui justifie la combinaison slice + map. Tu peux noter en commentaire qu'avec un ID auto-incrémenté, la map deviendrait inutile.
+
+À trancher avant de coder 🤔
+
+Que faire si l'ID existe déjà ?
+Que renvoyer quand l'ID recherché n'existe pas ?
+Comment garantir que la liste renvoyée ne permet pas de modifier ton état interne ?
+
+Tests attendus
+
+l'ordre d'inscription est respecté ;
+la recherche fonctionne, y compris pour un ID absent ;
+le cas du doublon, selon ta règle ;
+l'immutabilité : modifier la liste renvoyée ne change rien au store.
+
+Tu as déjà la complexité visée : inscription en O(1) amorti, recherche en O(1) en moyenne, listing en O(n). Préallouer pour 10 000 utilisateurs est un bon réflexe ici. À toi 💪
