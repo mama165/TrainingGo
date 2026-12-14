@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"uuid"
 )
@@ -128,7 +129,8 @@ func (userService *UserService) findUserById(id string) (*User, error) {
 		return nil, nil
 	}
 	if 0 <= index && index < len(userService.users) {
-		return &userService.users[index], nil
+		u := userService.users[index]
+		return &u, nil
 	}
 	return nil, nil
 }
@@ -147,9 +149,30 @@ func (userService *UserService) updateUser(id, name string) error {
 }
 
 func (userService *UserService) findAllUsers() []User {
-	return userService.users
+	return slices.Clone(userService.users)
 }
 
 func (userService *UserService) countUsers() int64 {
 	return int64(len(userService.users))
+}
+
+func (userService *UserService) deleteUserById(id string) error {
+	userID, err := uuid.Parse(id)
+	if err != nil {
+		return ErrUuidSyntax{id: id}
+	}
+	index, ok := userService.m[userID]
+	if !ok {
+		return ErrUserNotFound{id: userID}
+	}
+	before := userService.users[:index]
+	after := userService.users[index+1:]
+	userService.users = slices.Concat(before, after)
+	delete(userService.m, userID)
+
+	for i := len(before); i < len(userService.users); i++ {
+		userService.m[userService.users[i].id] = i
+	}
+
+	return nil
 }
