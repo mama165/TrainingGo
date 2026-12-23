@@ -1,0 +1,70 @@
+# Clusters de GPU
+
+## Contexte
+
+Une entreprise possède plusieurs clusters de GPU.
+Chaque cluster a une capacité : le nombre de GPU qu'il possède.
+Dans la journée, des équipes utilisent des GPU.
+Chaque nuit, tous les GPU sont rendus : le lendemain, chaque
+cluster repart avec sa capacité complète.
+
+## Vocabulaire
+
+- capacités : une liste, une valeur par cluster.
+  [4, 6] = le cluster 0 a 4 GPU, le cluster 1 a 6 GPU.
+- nombre de jours : combien de jours on veut calculer.
+- Les jours et les clusters sont numérotés à partir de 0.
+
+## Échauffement : le tableau de départ
+
+Personne n'utilise de GPU.
+Renvoyer un tableau à deux dimensions :
+- une ligne par jour
+- une colonne par cluster
+- chaque case = les GPU disponibles
+
+Exemple : capacités [4, 6], 2 jours
+
+            cluster 0   cluster 1
+    jour 0      4           6
+    jour 1      4           6
+
+Résultat : [[4, 6], [4, 6]]
+
+Contrainte : modifier une case du jour 0 ne doit pas
+modifier le jour 1. Écrire un test qui le prouve.
+
+## Partie 1 : les GPU restants
+
+On reçoit en plus une liste d'utilisations.
+Une utilisation = (jour, cluster, nombre de GPU utilisés).
+Avec les capacités [10, 20] alors (0, 1, 13) signifie :
+le jour 0, sur le cluster 1 (20 GPU), 13 sont utilisés,
+il en reste 7.
+
+Renvoyer le même tableau, avec les GPU restants
+à la fin de chaque jour.
+
+Règles :
+- Les utilisations ne sont pas triées.
+- Le même jour et le même cluster peuvent apparaître
+  plusieurs fois : les quantités s'additionnent.
+- Les données sont valides : on n'utilise jamais plus de GPU
+  que la capacité.
+
+Exemple : capacités [10, 20], 3 jours
+Utilisations : (2,0,2) (0,1,13) (1,1,8) (2,1,2) (0,0,5)
+
+            cluster 0     cluster 1
+    jour 0  10 - 5 = 5    20 - 13 = 7
+    jour 1  10            20 - 8 = 12
+    jour 2  10 - 2 = 8    20 - 2 = 18
+
+Résultat : [[5, 7], [10, 12], [8, 18]]
+
+## Attendu
+
+- [ ] La fonction de l'échauffement et son test
+- [ ] La fonction de la partie 1
+- [ ] Un test en table : l'exemple et au moins 2 cas limites
+- [ ] La complexité en temps et en mémoire, en commentaire
