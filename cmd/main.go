@@ -43,3 +43,18 @@ func withUsages(clusters []int64, nbrOfDays int64, usages []Usage) [][]int64 {
 	}
 	return output
 }
+
+func optimizeGPUs(clusters []int64, nbrOfDays int64, usages []Usage) int64 {
+	matrix := withUsages(clusters, nbrOfDays, usages)
+	var result int64
+	for _, c := range matrix {
+		var maxGpusPerLine int64
+		for _, availableGPUs := range c {
+			if availableGPUs > maxGpusPerLine {
+				maxGpusPerLine = availableGPUs
+			}
+		}
+		result += maxGpusPerLine
+	}
+	return result
+}

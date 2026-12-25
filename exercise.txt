@@ -68,3 +68,48 @@ Résultat : [[5, 7], [10, 12], [8, 18]]
 - [ ] La fonction de la partie 1
 - [ ] Un test en table : l'exemple et au moins 2 cas limites
 - [ ] La complexité en temps et en mémoire, en commentaire
+
+
+## Partie 2 : le meilleur total
+
+Une tâche tourne tous les jours, du premier au dernier.
+Chaque jour, elle s'installe sur UN SEUL cluster et utilise
+tous les GPU restants de ce cluster (le tableau de la partie 1).
+Le lendemain, elle peut rester ou changer de cluster,
+autant de fois qu'elle veut.
+
+Son total = la somme des GPU obtenus chaque jour.
+
+Entrées : les mêmes que pour la partie 1.
+Sortie : un seul nombre, le plus grand total possible.
+
+Exemple 1 : capacités [10, 20], 3 jours
+Utilisations : (2,0,2) (0,1,13) (1,1,8) (2,1,2) (0,0,5)
+
+GPU restants :
+            cluster 0   cluster 1
+    jour 0      5           7
+    jour 1     10          12
+    jour 2      8          18
+
+Un choix possible : rester sur le cluster 0 les 3 jours.
+Total = 5 + 10 + 8 = 23. Mais on peut faire mieux.
+
+Résultat attendu : 37
+
+Exemple 2 : capacités [8, 9], 3 jours
+Utilisations : (0,1,4) (1,0,3)
+
+GPU restants :
+            cluster 0   cluster 1
+    jour 0      8           5
+    jour 1      5           9
+    jour 2      8           9
+
+Résultat attendu : 26
+
+## Attendu
+
+- [ ] La fonction de la partie 2
+- [ ] Un test avec les deux exemples
+- [ ] La complexité en temps et en mémoire, à voix haute

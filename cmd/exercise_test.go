@@ -26,3 +26,18 @@ func Test_With_Usages(t *testing.T) {
 	expected := [][]int64{{5, 7}, {10, 12}, {8, 18}}
 	req.Equal(expected, output)
 }
+
+func Test_Optimal(t *testing.T) {
+	req := require.New(t)
+	usages := []Usage{
+		{2, 0, 2},
+		{0, 1, 13},
+		{1, 1, 8},
+		{2, 1, 2},
+		{0, 0, 5},
+	}
+	output := optimizeGPUs([]int64{10, 20}, 3, usages)
+	expected := int64(7 + 12 + 18)
+	req.Equal(expected, output)
+
+}
