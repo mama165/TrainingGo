@@ -113,3 +113,57 @@ Résultat attendu : 26
 - [ ] La fonction de la partie 2
 - [ ] Un test avec les deux exemples
 - [ ] La complexité en temps et en mémoire, à voix haute
+
+## Partie 3 : au plus K changements
+
+Même situation que la partie 2 : chaque jour, ma tâche
+s'installe sur UN SEUL cluster et prend ses GPU libres.
+
+Nouveauté : elle a le droit de changer de cluster
+au plus K fois sur toute la période.
+
+Ce qui compte comme un changement :
+- être sur un cluster différent de celui de la veille
+Ce qui ne compte pas :
+- rester sur le même cluster
+- choisir son cluster le jour 0 (choix libre et gratuit)
+
+Entrées : les mêmes que la partie 2, plus K (0 ou plus).
+Sortie : un seul nombre, le plus grand total possible.
+
+Exemple 1 : capacités [10, 20], 4 jours
+Utilisations : (0,1,15) (1,0,8) (2,1,15) (3,0,8)
+
+GPU libres :
+            cluster 0   cluster 1
+    jour 0     10           5
+    jour 0     10           5
+    jour 1      2          20
+    jour 2     10           5
+    jour 3      2          20
+
+Le programme 0, 1, 0, 1 donne 60, mais fait 3 changements.
+Avec K = 1, il est interdit.
+Le programme 0, 1, 1, 1 fait 1 changement : 10+20+5+20 = 55.
+
+Résultats attendus :
+    K = 0  ->  50
+    K = 1  ->  55
+    K = 2  ->  55
+    K = 3  ->  60
+
+Exemple 2 : capacités [9, 5], 3 jours, K = 1
+Utilisations : (0,0,4) (0,1,1) (1,0,5) (2,1,4)
+
+GPU libres :
+            cluster 0   cluster 1
+    jour 0      5           4
+    jour 1      4           5
+    jour 2      9           1
+
+Résultat attendu : 18
+
+## Attendu
+
+- [ ] La fonction de la partie 3
+- [ ] Un test avec les deux exemples

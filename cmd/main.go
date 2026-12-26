@@ -20,7 +20,7 @@ func buildClusters(clusters []int64, nbrOfDays int64) [][]int64 {
 		return nil
 	}
 	machines := make([][]int64, 0, nbrOfDays)
-	for _ = range nbrOfDays {
+	for range nbrOfDays {
 		machines = append(machines, slices.Clone(clusters))
 	}
 	return machines
