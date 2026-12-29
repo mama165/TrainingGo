@@ -53,7 +53,7 @@ func Test_Find_Total(t *testing.T) {
 	}
 
 	table := []struct {
-		changes       int64
+		changes       int
 		expectedTotal int64
 	}{
 		{
@@ -76,6 +76,31 @@ func Test_Find_Total(t *testing.T) {
 
 	for _, sample := range table {
 		total := findTotal(clusters, 4, usages, sample.changes)
-		req.Equal(sample.expectedTotal, total)
+		req.Equalf(sample.expectedTotal, total, "changes: %d, total: %d", sample.changes, sample.expectedTotal)
+	}
+}
+
+func Test_Find_Total_Example_2(t *testing.T) {
+	req := require.New(t)
+	clusters := []int64{9, 5}
+	usages := []Usage{
+		{0, 0, 4},
+		{0, 1, 1},
+		{1, 0, 5},
+		{2, 1, 4},
+	}
+
+	table := []struct {
+		changes       int
+		expectedTotal int64
+	}{
+		{changes: 0, expectedTotal: 18},
+		{changes: 1, expectedTotal: 18},
+		{changes: 2, expectedTotal: 19},
+	}
+
+	for _, sample := range table {
+		total := findTotal(clusters, 3, usages, sample.changes)
+		req.Equalf(sample.expectedTotal, total, "changes: %d", sample.changes)
 	}
 }

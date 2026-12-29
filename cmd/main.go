@@ -1,6 +1,8 @@
 package main
 
-import "slices"
+import (
+	"slices"
+)
 
 func main() {
 
@@ -59,26 +61,35 @@ func optimizeGPUs(clusters []int64, nbrOfDays int64, usages []Usage) int64 {
 	return result
 }
 
-func findTotal(clusters []int, nbrOfDays int, usages []Usage, changes int) int64 {
+func findTotal(clusters []int64, nbrOfDays int64, usages []Usage, changes int) int64 {
 	matrix := withUsages(clusters, nbrOfDays, usages)
-	return calculateTotal(matrix, changes, 0, 0, 0)
+	var total int64
+	for i := range len(clusters) {
+		t := calculateTotal(matrix, changes, i, 0)
+		total = max(total, t)
+	}
+	return total
 }
 
-func calculateTotal(matrix [][]int, changes, total int, i, j int) int64 {
-	if j >= len(matrix) {
-		return int64(total)
+func calculateTotal(matrix [][]int64, changes int, i, day int) int64 {
+	if day >= len(matrix) {
+		return 0
 	}
-	currentLine := matrix[j]
-	//	if changes == 0 {
-	//		return calculateTotal(matrix, changes, total+currentLine[i], i, j+1)
-	//	}
+	currentLine := matrix[day]
+	if changes == 0 {
+		return currentLine[i] + calculateTotal(matrix, 0, i, day+1)
+	}
+	var bestTotal int64
 	for clusterIndex, availableGpus := range currentLine {
 		if clusterIndex == i {
-			calculateTotal(matrix, changes, total+availableGpus, clusterIndex, j+1)
+			bestFromTomorrow := calculateTotal(matrix, changes, clusterIndex, day+1)
+			candidate := availableGpus + bestFromTomorrow
+			bestTotal = max(bestTotal, candidate)
 			continue
 		}
-		calculateTotal(matrix, changes-1, total+availableGpus, clusterIndex, j+1)
+		bestFromTomorrow := calculateTotal(matrix, changes-1, clusterIndex, day+1)
+		candidate := availableGpus + bestFromTomorrow
+		bestTotal = max(bestTotal, candidate)
 	}
-
-	return 0
+	return bestTotal
 }
