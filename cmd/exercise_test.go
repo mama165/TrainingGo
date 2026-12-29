@@ -41,3 +41,41 @@ func Test_Optimal(t *testing.T) {
 	req.Equal(expected, output)
 
 }
+
+func Test_Find_Total(t *testing.T) {
+	req := require.New(t)
+	clusters := []int64{10, 20}
+	usages := []Usage{
+		{0, 1, 15},
+		{1, 0, 8},
+		{2, 1, 15},
+		{3, 0, 8},
+	}
+
+	table := []struct {
+		changes       int64
+		expectedTotal int64
+	}{
+		{
+			changes:       0,
+			expectedTotal: 50,
+		},
+		{
+			changes:       1,
+			expectedTotal: 55,
+		},
+		{
+			changes:       2,
+			expectedTotal: 55,
+		},
+		{
+			changes:       3,
+			expectedTotal: 60,
+		},
+	}
+
+	for _, sample := range table {
+		total := findTotal(clusters, 4, usages, sample.changes)
+		req.Equal(sample.expectedTotal, total)
+	}
+}

@@ -58,3 +58,27 @@ func optimizeGPUs(clusters []int64, nbrOfDays int64, usages []Usage) int64 {
 	}
 	return result
 }
+
+func findTotal(clusters []int, nbrOfDays int, usages []Usage, changes int) int64 {
+	matrix := withUsages(clusters, nbrOfDays, usages)
+	return calculateTotal(matrix, changes, 0, 0, 0)
+}
+
+func calculateTotal(matrix [][]int, changes, total int, i, j int) int64 {
+	if j >= len(matrix) {
+		return int64(total)
+	}
+	currentLine := matrix[j]
+	//	if changes == 0 {
+	//		return calculateTotal(matrix, changes, total+currentLine[i], i, j+1)
+	//	}
+	for clusterIndex, availableGpus := range currentLine {
+		if clusterIndex == i {
+			calculateTotal(matrix, changes, total+availableGpus, clusterIndex, j+1)
+			continue
+		}
+		calculateTotal(matrix, changes-1, total+availableGpus, clusterIndex, j+1)
+	}
+
+	return 0
+}
