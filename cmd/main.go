@@ -82,43 +82,31 @@ func calculateTotal(matrix [][]int64, changes int, i, day int, totals map[TotalK
 	if day >= len(matrix) {
 		return 0
 	}
-	currentLine := matrix[day]
-	var totalKey TotalKey
-	if changes == 0 {
-		totalKey = TotalKey{0, i, day + 1}
-		if total, ok := totals[totalKey]; ok {
-			return currentLine[i] + total
-		}
-		bestFromTomorrow := calculateTotal(matrix, 0, i, day+1, totals)
-		totals[totalKey] = bestFromTomorrow
-		return currentLine[i] + bestFromTomorrow
-	}
-	var bestTotal int64
 
+	key := TotalKey{changes, i, day}
+
+	if total, ok := totals[key]; ok {
+		return total
+	}
+
+	currentLine := matrix[day]
+	if changes == 0 {
+		result := currentLine[i] + calculateTotal(matrix, 0, i, day+1, totals)
+		totals[key] = result
+		return result
+	}
+
+	var bestTotal int64
 	for clusterIndex, availableGpus := range currentLine {
-		if clusterIndex == i {
-			totalKey = TotalKey{changes, clusterIndex, day + 1}
-			if total, ok := totals[totalKey]; ok {
-				candidate := availableGpus + total
-				bestTotal = max(bestTotal, candidate)
-				continue
-			}
-			bestFromTomorrow := calculateTotal(matrix, changes, clusterIndex, day+1, totals)
-			candidate := availableGpus + bestFromTomorrow
-			bestTotal = max(bestTotal, candidate)
-			totals[totalKey] = bestFromTomorrow
-			continue
+		nextChanges := changes
+		if clusterIndex != i {
+			nextChanges--
 		}
-		totalKey = TotalKey{changes - 1, clusterIndex, day + 1}
-		if total, ok := totals[totalKey]; ok {
-			candidate := availableGpus + total
-			bestTotal = max(bestTotal, candidate)
-			continue
-		}
-		bestFromTomorrow := calculateTotal(matrix, changes-1, clusterIndex, day+1, totals)
+		bestFromTomorrow := calculateTotal(matrix, nextChanges, clusterIndex, day+1, totals)
 		candidate := availableGpus + bestFromTomorrow
 		bestTotal = max(bestTotal, candidate)
-		totals[totalKey] = bestFromTomorrow
 	}
+
+	totals[key] = bestTotal
 	return bestTotal
 }
