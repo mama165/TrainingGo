@@ -61,35 +61,64 @@ func optimizeGPUs(clusters []int64, nbrOfDays int64, usages []Usage) int64 {
 	return result
 }
 
+type TotalKey struct {
+	changes      int
+	clusterIndex int
+	day          int
+}
+
 func findTotal(clusters []int64, nbrOfDays int64, usages []Usage, changes int) int64 {
 	matrix := withUsages(clusters, nbrOfDays, usages)
 	var total int64
+	totals := make(map[TotalKey]int64)
 	for i := range len(clusters) {
-		t := calculateTotal(matrix, changes, i, 0)
+		t := calculateTotal(matrix, changes, i, 0, totals)
 		total = max(total, t)
 	}
 	return total
 }
 
-func calculateTotal(matrix [][]int64, changes int, i, day int) int64 {
+func calculateTotal(matrix [][]int64, changes int, i, day int, totals map[TotalKey]int64) int64 {
 	if day >= len(matrix) {
 		return 0
 	}
 	currentLine := matrix[day]
+	var totalKey TotalKey
 	if changes == 0 {
-		return currentLine[i] + calculateTotal(matrix, 0, i, day+1)
+		totalKey = TotalKey{0, i, day + 1}
+		if total, ok := totals[totalKey]; ok {
+			return currentLine[i] + total
+		}
+		bestFromTomorrow := calculateTotal(matrix, 0, i, day+1, totals)
+		totals[totalKey] = bestFromTomorrow
+		return currentLine[i] + bestFromTomorrow
 	}
 	var bestTotal int64
+
 	for clusterIndex, availableGpus := range currentLine {
 		if clusterIndex == i {
-			bestFromTomorrow := calculateTotal(matrix, changes, clusterIndex, day+1)
+			totalKey = TotalKey{changes, clusterIndex, day + 1}
+			if total, ok := totals[totalKey]; ok {
+				candidate := availableGpus + total
+				bestTotal = max(bestTotal, candidate)
+				continue
+			}
+			bestFromTomorrow := calculateTotal(matrix, changes, clusterIndex, day+1, totals)
 			candidate := availableGpus + bestFromTomorrow
+			bestTotal = max(bestTotal, candidate)
+			totals[totalKey] = bestFromTomorrow
+			continue
+		}
+		totalKey = TotalKey{changes - 1, clusterIndex, day + 1}
+		if total, ok := totals[totalKey]; ok {
+			candidate := availableGpus + total
 			bestTotal = max(bestTotal, candidate)
 			continue
 		}
-		bestFromTomorrow := calculateTotal(matrix, changes-1, clusterIndex, day+1)
+		bestFromTomorrow := calculateTotal(matrix, changes-1, clusterIndex, day+1, totals)
 		candidate := availableGpus + bestFromTomorrow
 		bestTotal = max(bestTotal, candidate)
+		totals[totalKey] = bestFromTomorrow
 	}
 	return bestTotal
 }
