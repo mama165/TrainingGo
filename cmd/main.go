@@ -3,7 +3,6 @@ package main
 import (
 	"slices"
 	"sync"
-	"sync/atomic"
 )
 
 func main() {
@@ -71,18 +70,34 @@ type TotalKey struct {
 
 func findTotal(clusters []int64, nbrOfDays int64, usages []Usage, changes int) int64 {
 	matrix := withUsages(clusters, nbrOfDays, usages)
-	var total atomic.Int64
 	totals := make(map[TotalKey]int64)
 	mu := sync.Mutex{}
 	wg := sync.WaitGroup{}
-	for i := range len(clusters) {
+	totalChan := make(chan int64, len(clusters))
+	jobChan := make(chan int)
+	nbrWorkers := 15
+	for range nbrWorkers {
 		wg.Go(func() {
-			t := calculateTotal(matrix, changes, i, 0, totals, &mu)
-			total.Store(max(total.Load(), t))
+			for i := range jobChan {
+				totalChan <- calculateTotal(matrix, changes, i, 0, totals, &mu)
+			}
 		})
 	}
+
+	go func() {
+		for i := range len(clusters) {
+			jobChan <- i
+		}
+		close(jobChan)
+	}()
+
 	wg.Wait()
-	return total.Load()
+	close(totalChan)
+	var total int64
+	for t := range totalChan {
+		total = max(total, t)
+	}
+	return total
 }
 
 func calculateTotal(matrix [][]int64, changes int, i, day int, totals map[TotalKey]int64, mu *sync.Mutex) int64 {
